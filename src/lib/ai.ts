@@ -1,19 +1,23 @@
-import { generateText } from 'llm-mini';
-
-const apiKey = import.meta.env.VITE_OPENROUTER_API_KEY;
+const PROXY_URL = "https://frosty-cloud-e3b9.lopikola11.workers.dev";
 
 export async function getAIResponse(prompt: string): Promise<string> {
   try {
-    const result = await generateText({
-      provider: 'openrouter',
-      model: 'openrouter/free',
-      messages: [{ role: 'user', content: prompt }],
-      apiKey,
+    const res = await fetch(PROXY_URL, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        model: "openai/gpt-4o-mini",
+        messages: [{ role: "user", content: prompt }],
+      }),
     });
-
-    return result.text;
+    const data = await res.json();
+    if (!res.ok) {
+      console.error("AI error:", data);
+      return "Sorry, I had trouble responding.";
+    }
+    return data.choices[0].message.content;
   } catch (error) {
-    console.error('AI error:', error);
-    return 'Sorry, I had trouble responding.';
+    console.error("AI error:", error);
+    return "Sorry, I had trouble responding.";
   }
 }
